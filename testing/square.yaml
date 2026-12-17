@@ -1,0 +1,49 @@
+---
+version: 0
+
+problem:
+  name: square
+  mode: fixed_source
+
+mesh:
+  filename: square.msh
+
+boundary_conditions:
+  - name: outer_wall
+    type: vacuum
+
+materials:
+  - name: general_material
+    total_xs: [1.0]
+    scatter_xs: [[[0.5]]]
+
+sources:
+  - name: square_source
+    type: volumetric
+    strength: [1.0]
+
+regions:
+  - name: domain
+    source: square_source
+    material: general_material
+
+angular:
+  model: discrete_ordinates
+  type: tensor_product
+  polar_quad_set: { type: gauss_legendre, n_directions: 4 }
+  azimuthal_quad_set: { type: trapezoid, n_directions: 4 }
+
+spatial:
+  node_placement: gauss_lobatto_legendre
+  order: 2
+
+solver:
+  source_iterations:
+    tolerance: 1.0e-8
+    max_iterations: 50
+    spherical_harmonics_degree: 1
+
+output:
+  format: vtkhdf
+  export_values: [scalar_flux, angular_flux]
+...
